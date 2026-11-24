@@ -1,4 +1,4 @@
-(defproject knossos "0.3.17-SNAPSHOT"
+(defproject knossos "0.3.17"
   :description "Linearizability checker"
   :url "https://github.com/jepsen-io/knossos"
   :license {:name "Eclipse Public License"
