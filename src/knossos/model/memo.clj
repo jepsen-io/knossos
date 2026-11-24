@@ -34,7 +34,7 @@
             [knossos.op :as op]
             [knossos.model :as model]
             [potemkin :refer [definterface+]]
-            [slingshot.slingshot :refer [try+ throw+]])
+            [clj-commons.slingshot :refer [try+ throw+]])
   (:import [knossos.model Model]))
 
 (definterface+ Wrapper
