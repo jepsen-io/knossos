@@ -12,7 +12,6 @@
                  [potemkin "0.4.9"]
                  [interval-metrics "1.0.1"]
                  [org.clojure/tools.cli "1.4.256"]
-                 [com.boundary/high-scale-lib "1.0.6"]
                  [org.clojars.pallix/analemma "1.0.0"
                   :exclusions [org.clojure/clojure]]
                  [org.clojure/tools.logging "1.3.2"]

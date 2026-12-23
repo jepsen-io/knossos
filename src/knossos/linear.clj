@@ -17,8 +17,7 @@
                      [search :as search]
                      [op :as op]])
   (:import [java.util ArrayList
-                      Set]
-           [org.cliffc.high_scale_lib NonBlockingHashSet]))
+                      Set]))
 
 ;; Transitions between configurations
 
@@ -224,7 +223,7 @@
 
 (defn check
   [model history configs state]
-  (let [cache   (weak-cache-set/nbhs)
+  (let [cache   (weak-cache-set/concurrent-hash-set)
         res     (reduce (partial step history state cache)
                         configs
                         history)

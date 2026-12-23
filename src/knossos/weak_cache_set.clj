@@ -7,16 +7,17 @@
   (:refer-clojure :exclude [contains? add!])
   (:require [potemkin :refer [definterface+ deftype+ defrecord+]]
             [clojure.tools.logging :refer :all])
-  (:import (java.util Arrays)
-           (sun.misc Unsafe)
-           (java.util.concurrent.atomic AtomicReferenceArray)
-           (org.cliffc.high_scale_lib NonBlockingHashSet)))
+  (:import (java.util Arrays
+                      Set)
+           (java.util.concurrent ConcurrentHashMap)
+           (java.util.concurrent.atomic AtomicReferenceArray)))
 
 (definterface+ WeakCacheSet
   (add! "Add an element to the cache. Returns true if the cache did not already
         contain x."
         [cache x])
-  (clear! "Reset the cache"
+  (clear! "Resets the cache, returning an empty cache. Callers must not use the
+          original cache after calling `clear`."
           [cache]))
 
 (deftype+ ArrayWeakCacheSet [^objects a]
@@ -60,15 +61,15 @@
   [^long n]
   (AtomicArrayWeakCacheSet. (AtomicReferenceArray. n)))
 
-(deftype+ NBHSCacheSet [^NonBlockingHashSet s]
+(deftype+ ConcurrentHashCacheSet [^Set s]
   WeakCacheSet
   (add! [cache x]
         (.add s x))
   (clear! [cache]
-          (.clear s)
-          cache))
+          ; It's faster to construct a fresh set.
+          (ConcurrentHashCacheSet. (ConcurrentHashMap/newKeySet))))
 
-(defn nbhs
-  "An exact cache based on a nonblocking hashset"
+(defn concurrent-hash-set
+  "An exact cache based on a java.util.concurrent.ConcurrentHashMap."
   []
-  (NBHSCacheSet. (NonBlockingHashSet.)))
+  (ConcurrentHashCacheSet. (ConcurrentHashMap/newKeySet)))

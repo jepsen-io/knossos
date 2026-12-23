@@ -2,8 +2,7 @@
   "A high-performance priority queue where only approximate ordering is
   required."
   (:require [clojure.tools.logging :refer :all])
-  (:import (org.cliffc.high_scale_lib NonBlockingHashMapLong)
-           (java.util.concurrent PriorityBlockingQueue
+  (:import (java.util.concurrent PriorityBlockingQueue
                                  BlockingQueue
                                  TimeUnit)))
 
