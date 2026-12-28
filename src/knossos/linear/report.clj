@@ -43,6 +43,20 @@
   [x]
   (* x 60.0))
 
+; Analemma's rect/line functions don't work with Clojure 1.13, so I'm going to
+; re-implement them here.
+(defn svg-rect
+  "Constructs an Analemma rect structure."
+  [x y height width attrs]
+  [:rect (merge {:x x, :y y, :height height, :width width}
+                attrs)])
+
+(defn svg-line
+  "Constructs an Analemma line structure."
+  [x1 y1 x2 y2 attrs]
+  [:line (merge {:x1 x1, :y1 y1, :x2 x2, :y2 y2}
+                attrs)])
+
 (def stroke-width
   (vscale 0.05))
 
@@ -473,13 +487,13 @@ function dbar(id) {
                  [:a
                   {:xlink:href (str "timeline.html#i" i) ; xlink for fallback (LOOKING AT YOU SAFARI)
                    :href       (str "timeline.html#i" i)}
-                  (svg/rect (hscale t1)
+                  (svg-rect (hscale t1)
                             (vscale p)
                             (vscale process-height)
                             width
-                            :rx (vscale 0.1)
-                            :ry (vscale 0.1)
-                            :fill (op-color pair-index op))
+                            {:rx (vscale 0.1)
+                             :ry (vscale 0.1)
+                             :fill (op-color pair-index op)})
                   (-> (svg/text (str (name (:f op)) " "
                                      (pr-str (:value op))))
                       (xml/add-attrs :x (+ (hscale t1) (/ width 2.0))
@@ -515,10 +529,10 @@ function dbar(id) {
   (->> bars
        (map (fn [[{:keys [x y]} {:keys [id model] :as bar}]]
               (-> (svg/group
-                    (-> (svg/line (hscale x) (vscale y)
+                    (-> (svg-line (hscale x) (vscale y)
                                   (hscale x) (vscale (+ y process-height))
-                                  :stroke-width stroke-width
-                                  :stroke       (transition-color bar)))
+                                  {:stroke-width stroke-width
+                                   :stroke       (transition-color bar)}))
                     (-> (svg/text (str model))
                         (xml/add-attrs :class "model"
                                        :opacity "0.0"
@@ -544,12 +558,12 @@ function dbar(id) {
                (let [up? (< y0 y1)
                      y0  (if up? (+ y0 process-height) y0)
                      y1  (if up? y1 (+ y1 process-height))]
-                 (-> (svg/line (hscale x0) (vscale y0)
+                 (-> (svg-line (hscale x0) (vscale y0)
                                (hscale x1) (vscale y1)
-                               :id            (str "line-" id)
-                               :stroke-width  stroke-width
-                               :stroke        (transition-color line)
-                               :opacity       faded)
+                               {:id            (str "line-" id)
+                                :stroke-width  stroke-width
+                                :stroke        (transition-color line)
+                                :opacity       faded})
                      (activate-line reachable)))))
        (apply svg/group)))
 
@@ -597,47 +611,47 @@ function dbar(id) {
                    (- xmax 2.2) y
                    :alignment-baseline :baseline
                    :text-anchor :end)
-      (svg/line (hscale (- xmax 2.15))
+      (svg-line (hscale (- xmax 2.15))
                 (vscale (+ y (* legend-height -0.3)))
                 (hscale (- xmax 2.05))
                 (vscale (+ y (* legend-height -0.3)))
-                :stroke-width stroke-width
-                :stroke (transition-color nil))
+                {:stroke-width stroke-width
+                 :stroke (transition-color nil)})
 
       (legend-text "Illegal"
                    (- xmax 1.65) y
                    :alignment-baseline :baseline
                    :text-anchor :end)
-      (svg/line (hscale (- xmax 1.6))
+      (svg-line (hscale (- xmax 1.6))
                 (vscale (+ y (* legend-height -0.3)))
                 (hscale (- xmax 1.5))
                 (vscale (+ y (* legend-height -0.3)))
-                :stroke-width stroke-width
-                :stroke (transition-color {:model (model/inconsistent nil)}))
+                {:stroke-width stroke-width
+                 :stroke (transition-color {:model (model/inconsistent nil)})})
 
       (legend-text "Crashed Op"
                    (- xmax 0.85) y
                    :alignment-baseline :baseline
                    :text-anchor :end)
-      (svg/rect (hscale (- xmax 0.8))
+      (svg-rect (hscale (- xmax 0.8))
                 (vscale (- y legend-height -0.03))
                 (vscale legend-height)
                 (hscale 0.16)
-                :rx (vscale 0.05)
-                :ry (vscale 0.05)
-                :fill (type->color nil))
+                {:rx (vscale 0.05)
+                 :ry (vscale 0.05)
+                 :fill (type->color nil)})
 
       (legend-text "OK Op"
                    (- xmax 0.21) y
                    :alignment-baseline :baseline
                    :text-anchor :end)
-      (svg/rect (hscale (- xmax 0.16))
+      (svg-rect (hscale (- xmax 0.16))
                 (vscale (- y legend-height -0.03))
                 (vscale legend-height)
                 (hscale 0.16)
-                :rx (vscale 0.05)
-                :ry (vscale 0.05)
-                :fill (type->color :ok))
+                {:rx (vscale 0.05)
+                 :ry (vscale 0.05)
+                 :fill (type->color :ok)})
       (render-process-legend learnings))))
 
 (defn svg-2

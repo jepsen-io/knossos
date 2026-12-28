@@ -90,6 +90,16 @@
            :index    index
            :entry-id entry-id
                      (.valAt ^clojure.lang.ILookup m k)))
+  (valAt [this k default]
+         (condp identical? k
+           ; These fields are non-optional
+           :process process
+           :type    type
+           :f       f
+           :value   value
+           :index   index
+           :entry-id entry-id
+           (.valAt ^clojure.lang.ILookup m k default)))
 
   clojure.lang.IPersistentMap
   (assoc [this k v]
